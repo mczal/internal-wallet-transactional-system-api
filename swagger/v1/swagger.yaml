@@ -1,0 +1,6 @@
+---
+openapi: 3.0.1
+info:
+  title: Internal Wallet Transactional System API
+  version: v1
+paths: {}

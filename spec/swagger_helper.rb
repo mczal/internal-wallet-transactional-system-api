@@ -1,0 +1,23 @@
+require "rails_helper"
+
+RSpec.configure do |config|
+  # Must match `openapi_root` in config/initializers/rswag_api.rb, which serves
+  # the files that `bin/rails rswag:specs:swaggerize` writes here.
+  config.openapi_root = Rails.root.join("swagger").to_s
+
+  # Operations documented in request specs go into the first document unless
+  # the example group is tagged with `openapi_spec: "<path>"`.
+  # No `servers` entry: Swagger UI then targets the host it is served from.
+  config.openapi_specs = {
+    "v1/swagger.yaml" => {
+      openapi: "3.0.1",
+      info: {
+        title: "Internal Wallet Transactional System API",
+        version: "v1"
+      },
+      paths: {}
+    }
+  }
+
+  config.openapi_format = :yaml
+end
