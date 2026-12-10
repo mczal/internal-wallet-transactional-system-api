@@ -23,6 +23,7 @@ RSpec.describe Wallet, type: :model do
     end
 
     it "adds credits and incoming transfers, and subtracts debits and outgoing transfers" do
+      Credit.create!(target_wallet: team_wallet, amount: 30)
       Credit.create!(target_wallet: wallet, amount: "100.50")
       Debit.create!(source_wallet: wallet, amount: "20.25")
       Transfer.create!(source_wallet: team_wallet, target_wallet: wallet, amount: 30)

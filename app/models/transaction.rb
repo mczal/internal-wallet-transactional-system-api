@@ -9,6 +9,7 @@ class Transaction < ApplicationRecord
   validates :type, presence: true
   validates :amount, numericality: { greater_than: 0 }
   validate :amount_fits_in_cents
+  validate :source_wallet_covers_amount, if: -> { source_wallet && amount&.positive? }
 
   def readonly?
     persisted? || super
@@ -23,5 +24,13 @@ class Transaction < ApplicationRecord
     return if raw_amount.nil? || raw_amount.round(2) == raw_amount
 
     errors.add(:amount, "must have at most 2 decimal places")
+  end
+
+  # Only race-free while the source wallet is locked, which is why money
+  # should leave a wallet through Wallet#withdraw and Wallet#transfer_to.
+  def source_wallet_covers_amount
+    return if source_wallet.balance >= amount
+
+    errors.add(:amount, "exceeds the source wallet balance")
   end
 end
