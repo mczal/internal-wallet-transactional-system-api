@@ -1,6 +1,10 @@
 require "rails_helper"
 
 RSpec.describe Stock, type: :model do
+  it_behaves_like "a wallet owner" do
+    let(:owner) { Stock.new(symbol: "AAPL", name: "Apple Inc.") }
+  end
+
   it "is valid with a symbol and a name" do
     expect(Stock.new(symbol: "AAPL", name: "Apple Inc.")).to be_valid
   end

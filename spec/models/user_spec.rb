@@ -5,6 +5,10 @@ RSpec.describe User, type: :model do
     User.new(name: "Jane", email: email)
   end
 
+  it_behaves_like "a wallet owner" do
+    let(:owner) { build_user }
+  end
+
   it "is valid with a name and an email" do
     expect(build_user).to be_valid
   end

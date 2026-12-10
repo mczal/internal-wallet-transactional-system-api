@@ -1,4 +1,6 @@
 class User < ApplicationRecord
+  include HasWallet
+
   normalizes :email, with: ->(email) { email.strip.downcase }
 
   validates :name, presence: true
