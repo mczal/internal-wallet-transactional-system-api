@@ -1,4 +1,10 @@
 class Wallet < ApplicationRecord
+  # Serializes money leaving a wallet, so concurrent withdrawals cannot all
+  # pass the funds check against the same balance. Unlike FOR UPDATE,
+  # FOR NO KEY UPDATE does not block the KEY SHARE lock that foreign key
+  # checks take, so transfers crossing between two wallets cannot deadlock.
+  OUTGOING_MONEY_LOCK = "FOR NO KEY UPDATE"
+
   belongs_to :owner, polymorphic: true
 
   has_many :outgoing_transactions, class_name: "Transaction", foreign_key: :source_wallet_id,
@@ -17,5 +23,22 @@ class Wallet < ApplicationRecord
 
     Transaction.where(target_wallet_id: id).or(Transaction.where(source_wallet_id: id))
       .sum(Arel.sql(signed_amount))
+  end
+
+  # Incoming money cannot overdraw anything, so deposits take no lock.
+  def deposit(amount)
+    Credit.create!(target_wallet: self, amount: amount)
+  end
+
+  def withdraw(amount)
+    with_lock(OUTGOING_MONEY_LOCK) do
+      Debit.create!(source_wallet: self, amount: amount)
+    end
+  end
+
+  def transfer_to(target_wallet, amount)
+    with_lock(OUTGOING_MONEY_LOCK) do
+      Transfer.create!(source_wallet: self, target_wallet: target_wallet, amount: amount)
+    end
   end
 end

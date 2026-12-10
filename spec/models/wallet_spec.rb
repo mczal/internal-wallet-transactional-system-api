@@ -46,6 +46,59 @@ RSpec.describe Wallet, type: :model do
     end
   end
 
+  describe "moving money" do
+    let(:wallet) { user.wallet }
+    let(:team_wallet) { Team.create!(name: "Engineering").wallet }
+
+    describe "#deposit" do
+      it "records a credit and raises the balance" do
+        credit = wallet.deposit("25.50")
+
+        expect(credit).to be_a(Credit).and be_persisted
+        expect(wallet.balance).to eq(BigDecimal("25.50"))
+      end
+
+      it "rejects an invalid amount" do
+        expect { wallet.deposit("-1") }.to raise_error(ActiveRecord::RecordInvalid)
+        expect(wallet.balance).to eq(0)
+      end
+    end
+
+    describe "#withdraw" do
+      before { wallet.deposit(30) }
+
+      it "records a debit and lowers the balance" do
+        debit = wallet.withdraw(30)
+
+        expect(debit).to be_a(Debit).and be_persisted
+        expect(wallet.balance).to eq(0)
+      end
+
+      it "refuses to overdraw the wallet" do
+        expect { wallet.withdraw("30.01") }
+          .to raise_error(ActiveRecord::RecordInvalid, /exceeds the source wallet balance/)
+        expect(wallet.balance).to eq(30)
+      end
+    end
+
+    describe "#transfer_to" do
+      before { wallet.deposit(30) }
+
+      it "records a transfer and moves the amount between wallets" do
+        transfer = wallet.transfer_to(team_wallet, 12)
+
+        expect(transfer).to be_a(Transfer).and be_persisted
+        expect([ wallet.balance, team_wallet.balance ]).to eq([ 18, 12 ])
+      end
+
+      it "refuses to overdraw the source wallet" do
+        expect { wallet.transfer_to(team_wallet, 31) }
+          .to raise_error(ActiveRecord::RecordInvalid, /exceeds the source wallet balance/)
+        expect([ wallet.balance, team_wallet.balance ]).to eq([ 30, 0 ])
+      end
+    end
+  end
+
   it "cannot be destroyed once it has transactions" do
     Credit.create!(target_wallet: user.wallet, amount: 10)
 
