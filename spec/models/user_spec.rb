@@ -2,21 +2,48 @@ require "rails_helper"
 
 RSpec.describe User, type: :model do
   def build_user(email: "jane@example.com")
-    User.new(name: "Jane", email: email)
+    User.new(name: "Jane", email: email, password: UserHelpers::USER_PASSWORD)
   end
 
   it_behaves_like "a wallet owner" do
     let(:owner) { build_user }
   end
 
-  it "is valid with a name and an email" do
+  it "is valid with a name, an email and a password" do
     expect(build_user).to be_valid
   end
 
   it "uses a UUID primary key" do
-    user = User.create!(name: "Jane", email: "jane@example.com")
+    expect(create_user.id).to match(/\A\h{8}-\h{4}-\h{4}-\h{4}-\h{12}\z/)
+  end
 
-    expect(user.id).to match(/\A\h{8}-\h{4}-\h{4}-\h{4}-\h{12}\z/)
+  describe "password" do
+    it "is required" do
+      user = User.new(name: "Jane", email: "jane@example.com")
+
+      expect(user).not_to be_valid
+      expect(user.errors[:password]).to include("can't be blank")
+    end
+
+    it "is stored only as a bcrypt digest" do
+      user = create_user
+
+      expect(user.password_digest).to start_with("$2a$")
+      expect(user.password_digest).not_to include(UserHelpers::USER_PASSWORD)
+    end
+  end
+
+  describe ".authenticate_by" do
+    before { create_user }
+
+    it "returns the user for a matching email and password" do
+      expect(User.authenticate_by(email: "JANE@example.com", password: UserHelpers::USER_PASSWORD)).to be_a(User)
+    end
+
+    it "returns nil for a wrong password or an unknown email" do
+      expect(User.authenticate_by(email: "jane@example.com", password: "wrong")).to be_nil
+      expect(User.authenticate_by(email: "nobody@example.com", password: UserHelpers::USER_PASSWORD)).to be_nil
+    end
   end
 
   it "requires a name" do

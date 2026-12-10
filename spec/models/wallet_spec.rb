@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe Wallet, type: :model do
-  let(:user) { User.create!(name: "Jane", email: "jane@example.com") }
+  let(:user) { create_user }
 
   it "requires an owner" do
     wallet = Wallet.new

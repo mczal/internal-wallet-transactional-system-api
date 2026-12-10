@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe Credit, type: :model do
-  let(:wallet) { User.create!(name: "Jane", email: "jane@example.com").wallet }
+  let(:wallet) { create_user.wallet }
   let(:other_wallet) { Team.create!(name: "Engineering").wallet }
 
   it "deposits into a target wallet with no source" do

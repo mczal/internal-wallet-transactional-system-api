@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe Transfer, type: :model do
-  let(:wallet) { User.create!(name: "Jane", email: "jane@example.com").wallet }
+  let(:wallet) { create_user.wallet }
   let(:other_wallet) { Team.create!(name: "Engineering").wallet }
 
   it "moves money from a source wallet to a target wallet" do

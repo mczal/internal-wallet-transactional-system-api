@@ -5,8 +5,8 @@ require "rails_helper"
 RSpec.describe Wallet, "under concurrent writes", type: :model do
   self.use_transactional_tests = false
 
-  let(:jane) { User.create!(name: "Jane", email: "jane@example.com").wallet }
-  let(:john) { User.create!(name: "John", email: "john@example.com").wallet }
+  let(:jane) { create_user.wallet }
+  let(:john) { create_user(name: "John").wallet }
 
   after do
     Transaction.delete_all

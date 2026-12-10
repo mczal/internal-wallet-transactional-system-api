@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe Transaction, type: :model do
-  let(:wallet) { User.create!(name: "Jane", email: "jane@example.com").wallet }
+  let(:wallet) { create_user.wallet }
 
   def credit(amount)
     Credit.new(target_wallet: wallet, amount: amount)
