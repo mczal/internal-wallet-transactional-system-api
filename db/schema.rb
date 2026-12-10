@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_043549) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_062437) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -28,6 +28,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_043549) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "transactions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "type", null: false
+    t.uuid "source_wallet_id"
+    t.uuid "target_wallet_id"
+    t.decimal "amount", precision: 20, scale: 2, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["source_wallet_id"], name: "index_transactions_on_source_wallet_id"
+    t.index ["target_wallet_id"], name: "index_transactions_on_target_wallet_id"
+    t.check_constraint "amount > 0::numeric", name: "transactions_amount_positive"
+    t.check_constraint "type::text = 'Credit'::text AND source_wallet_id IS NULL AND target_wallet_id IS NOT NULL OR type::text = 'Debit'::text AND source_wallet_id IS NOT NULL AND target_wallet_id IS NULL OR type::text = 'Transfer'::text AND source_wallet_id IS NOT NULL AND target_wallet_id IS NOT NULL AND source_wallet_id <> target_wallet_id", name: "transactions_wallets_match_type"
+  end
+
   create_table "users", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "name", null: false
     t.string "email", null: false
@@ -43,4 +56,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_043549) do
     t.datetime "updated_at", null: false
     t.index ["owner_type", "owner_id"], name: "index_wallets_on_owner", unique: true
   end
+
+  add_foreign_key "transactions", "wallets", column: "source_wallet_id"
+  add_foreign_key "transactions", "wallets", column: "target_wallet_id"
 end

@@ -13,4 +13,10 @@ RSpec.describe Wallet, type: :model do
   it "allows only one wallet per owner" do
     expect { Wallet.create!(owner: user) }.to raise_error(ActiveRecord::RecordNotUnique)
   end
+
+  it "cannot be destroyed once it has transactions" do
+    Credit.create!(target_wallet: user.wallet, amount: 10)
+
+    expect { user.wallet.destroy }.to raise_error(ActiveRecord::DeleteRestrictionError)
+  end
 end
