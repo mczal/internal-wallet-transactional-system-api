@@ -3,4 +3,75 @@ openapi: 3.0.1
 info:
   title: Internal Wallet Transactional System API
   version: v1
-paths: {}
+paths:
+  "/session":
+    post:
+      summary: Sign in
+      tags:
+      - Sessions
+      description: Exchanges an email and password for a bearer token valid for 30
+        days.
+      parameters: []
+      responses:
+        '201':
+          description: signed in
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+                required:
+                - token
+        '401':
+          description: wrong email or password
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  example: jane@example.com
+                password:
+                  type: string
+                  example: password
+              required:
+              - email
+              - password
+    delete:
+      summary: Sign out
+      tags:
+      - Sessions
+      description: Revokes the bearer token used for this request.
+      security:
+      - bearer: []
+      responses:
+        '204':
+          description: signed out
+        '401':
+          description: missing, invalid or expired token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error"
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      description: Token from POST /session
+  schemas:
+    error:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+      - error

@@ -13,6 +13,6 @@ RSpec.describe "API docs", type: :request do
 
     expect(response).to have_http_status(:ok)
     document = YAML.safe_load(response.body)
-    expect(document).to include("openapi" => "3.0.1", "paths" => {})
+    expect(document).to include("openapi" => "3.0.1", "paths" => a_kind_of(Hash))
   end
 end

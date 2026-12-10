@@ -15,7 +15,19 @@ RSpec.configure do |config|
         title: "Internal Wallet Transactional System API",
         version: "v1"
       },
-      paths: {}
+      paths: {},
+      components: {
+        securitySchemes: {
+          bearer: { type: :http, scheme: :bearer, description: "Token from POST /session" }
+        },
+        schemas: {
+          error: {
+            type: :object,
+            properties: { error: { type: :string } },
+            required: %w[error]
+          }
+        }
+      }
     }
   }
 
