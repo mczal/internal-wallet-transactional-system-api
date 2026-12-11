@@ -12,7 +12,7 @@ Rails.application.routes.draw do
   resource :wallet, only: :show do
     scope module: :wallets do
       resources :transactions, only: :index
-      resources :deposits, :withdrawals, only: :create
+      resources :deposits, :withdrawals, :transfers, only: :create
     end
   end
   resources :wallets, only: :index
