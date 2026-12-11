@@ -41,6 +41,18 @@ RSpec.configure do |config|
             },
             required: %w[page per_page next_page]
           },
+          transaction: {
+            type: :object,
+            properties: {
+              id: { type: :string, format: :uuid },
+              type: { type: :string, enum: %w[credit debit transfer] },
+              amount: { "$ref" => "#/components/schemas/amount" },
+              source_wallet_id: { type: :string, format: :uuid, nullable: true },
+              target_wallet_id: { type: :string, format: :uuid, nullable: true },
+              created_at: { type: :string, format: "date-time" }
+            },
+            required: %w[id type amount source_wallet_id target_wallet_id created_at]
+          },
           wallet_summary: {
             type: :object,
             properties: {
