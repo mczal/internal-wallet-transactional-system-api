@@ -57,5 +57,5 @@ end
 
 group :test do
   # Stubs HTTP so specs never call real APIs [https://github.com/bblimke/webmock]
-  gem "webmock", "~> 3.34"
+  gem "webmock", "~> 4.4"
 end
