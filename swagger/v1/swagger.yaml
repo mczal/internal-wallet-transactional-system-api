@@ -61,6 +61,274 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/error"
+  "/wallet/deposits":
+    post:
+      summary: Deposit into your wallet
+      tags:
+      - Money
+      description: Records a credit to your wallet. Safe to retry with the same Idempotency-Key.
+      security:
+      - bearer: []
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        description: Unique per intended operation; a retry with the same key replays
+          the first response
+        schema:
+          type: string
+      responses:
+        '201':
+          description: deposited
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/transaction"
+        '400':
+          description: missing Idempotency-Key header
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error"
+        '422':
+          description: invalid amount
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/validation_errors"
+        '401':
+          description: missing, invalid or expired token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/amount_request"
+  "/wallet/transactions":
+    get:
+      summary: List your transactions
+      tags:
+      - Wallets
+      description: Every credit, debit and transfer touching your wallet, newest first,
+        25 per page.
+      security:
+      - bearer: []
+      parameters:
+      - name: page
+        in: query
+        required: false
+        description: Page number, from 1
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: a page of transactions
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  transactions:
+                    type: array
+                    items:
+                      "$ref": "#/components/schemas/transaction"
+                  pagination:
+                    "$ref": "#/components/schemas/pagination"
+                required:
+                - transactions
+                - pagination
+        '400':
+          description: page is not a positive integer
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error"
+        '401':
+          description: missing, invalid or expired token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error"
+  "/wallet/transfers":
+    post:
+      summary: Transfer from your wallet to another wallet
+      tags:
+      - Money
+      description: Moves money from your wallet to any wallet listed by GET /wallets,
+        if yours holds enough. Safe to retry with the same Idempotency-Key.
+      security:
+      - bearer: []
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        description: Unique per intended operation; a retry with the same key replays
+          the first response
+        schema:
+          type: string
+      responses:
+        '201':
+          description: transferred
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/transaction"
+        '422':
+          description: not enough money, or a transfer to your own wallet
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/validation_errors"
+        '404':
+          description: target wallet does not exist
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error"
+        '400':
+          description: missing Idempotency-Key header
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error"
+        '401':
+          description: missing, invalid or expired token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                target_wallet_id:
+                  type: string
+                  format: uuid
+                amount:
+                  type: string
+                  example: '10.50'
+                  description: A decimal string, never a JSON number
+              required:
+              - target_wallet_id
+              - amount
+  "/wallet/withdrawals":
+    post:
+      summary: Withdraw from your wallet
+      tags:
+      - Money
+      description: Records a debit from your wallet if it holds enough. Safe to retry
+        with the same Idempotency-Key.
+      security:
+      - bearer: []
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        description: Unique per intended operation; a retry with the same key replays
+          the first response
+        schema:
+          type: string
+      responses:
+        '201':
+          description: withdrawn
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/transaction"
+        '422':
+          description: not enough money in the wallet
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/validation_errors"
+        '400':
+          description: missing Idempotency-Key header
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error"
+        '401':
+          description: missing, invalid or expired token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/amount_request"
+  "/wallets":
+    get:
+      summary: List wallets to transfer to
+      tags:
+      - Wallets
+      description: Every wallet with its owner, 25 per page, oldest first. Balances
+        are not included.
+      security:
+      - bearer: []
+      parameters:
+      - name: page
+        in: query
+        required: false
+        description: Page number, from 1
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: a page of wallets
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  wallets:
+                    type: array
+                    items:
+                      "$ref": "#/components/schemas/wallet_summary"
+                  pagination:
+                    "$ref": "#/components/schemas/pagination"
+                required:
+                - wallets
+                - pagination
+        '400':
+          description: page is not a positive integer
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error"
+        '401':
+          description: missing, invalid or expired token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error"
+  "/wallet":
+    get:
+      summary: Show your wallet
+      tags:
+      - Wallets
+      description: Your wallet's id and its balance, summed from the ledger.
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: your wallet
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/wallet"
+        '401':
+          description: missing, invalid or expired token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error"
 components:
   securitySchemes:
     bearer:
@@ -75,3 +343,120 @@ components:
           type: string
       required:
       - error
+    validation_errors:
+      type: object
+      properties:
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+          example:
+            amount:
+            - exceeds the source wallet balance
+      required:
+      - errors
+    amount_request:
+      type: object
+      properties:
+        amount:
+          type: string
+          example: '10.50'
+          description: A decimal string, never a JSON number
+      required:
+      - amount
+    amount:
+      type: string
+      pattern: "^-?\\d+\\.\\d{2}$"
+      description: Exact decimal amount with two places, sent as a string, never a
+        JSON number
+      example: '105.15'
+    pagination:
+      type: object
+      properties:
+        page:
+          type: integer
+          example: 1
+        per_page:
+          type: integer
+          example: 25
+        next_page:
+          type: integer
+          nullable: true
+          example: 2
+      required:
+      - page
+      - per_page
+      - next_page
+    transaction:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        type:
+          type: string
+          enum:
+          - credit
+          - debit
+          - transfer
+        amount:
+          "$ref": "#/components/schemas/amount"
+        source_wallet_id:
+          type: string
+          format: uuid
+          nullable: true
+        target_wallet_id:
+          type: string
+          format: uuid
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - type
+      - amount
+      - source_wallet_id
+      - target_wallet_id
+      - created_at
+    wallet_summary:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        owner_type:
+          type: string
+          enum:
+          - User
+          - Team
+          - Stock
+        owner_name:
+          type: string
+      required:
+      - id
+      - owner_type
+      - owner_name
+    wallet:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        owner_type:
+          type: string
+          enum:
+          - User
+          - Team
+          - Stock
+        owner_name:
+          type: string
+        balance:
+          "$ref": "#/components/schemas/amount"
+      required:
+      - id
+      - owner_type
+      - owner_name
+      - balance
