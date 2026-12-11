@@ -1,0 +1,43 @@
+Copyright (c) 2026 Fahrizal. All rights reserved.
+
+This repository, including its source code, tests, documentation and
+commit history (the "Software"), is owned by the copyright holder and is
+protected by copyright law. It is not open source software.
+
+LIMITED PERMISSION TO EVALUATE
+
+The organization to which the Software was submitted as a technical
+assessment, and the people it engages to review that assessment, may
+view, download and run the Software solely to evaluate the copyright
+holder's job application. This permission is personal, non-exclusive,
+non-transferable, revocable and free of charge, and it ends when the
+evaluation ends.
+
+NO OTHER RIGHTS
+
+Except as permitted above, no one may, without the prior written consent
+of the copyright holder:
+
+  - use the Software, or any part of it, in production, or in any
+    product, service or internal system;
+  - copy, modify, adapt or create derivative works of the Software;
+  - distribute, publish, sublicense, sell or otherwise make the Software
+    available to anyone else;
+  - use the Software to train or fine-tune machine learning models.
+
+No license or other right is granted by implication, estoppel or
+otherwise. Any other use requires a separate written agreement with the
+copyright holder.
+
+Third-party libraries used by the Software remain under their own
+licenses.
+
+NO WARRANTY
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN
+NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR
+OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+OTHER DEALINGS IN THE SOFTWARE.
