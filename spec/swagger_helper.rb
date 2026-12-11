@@ -25,6 +25,22 @@ RSpec.configure do |config|
             type: :object,
             properties: { error: { type: :string } },
             required: %w[error]
+          },
+          amount: {
+            type: :string,
+            pattern: '^-?\d+\.\d{2}$',
+            description: "Exact decimal amount with two places, sent as a string, never a JSON number",
+            example: "105.15"
+          },
+          wallet: {
+            type: :object,
+            properties: {
+              id: { type: :string, format: :uuid },
+              owner_type: { type: :string, enum: %w[User Team Stock] },
+              owner_name: { type: :string },
+              balance: { "$ref" => "#/components/schemas/amount" }
+            },
+            required: %w[id owner_type owner_name balance]
           }
         }
       }
