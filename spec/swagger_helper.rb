@@ -26,6 +26,22 @@ RSpec.configure do |config|
             properties: { error: { type: :string } },
             required: %w[error]
           },
+          validation_errors: {
+            type: :object,
+            properties: {
+              errors: {
+                type: :object,
+                additionalProperties: { type: :array, items: { type: :string } },
+                example: { amount: [ "exceeds the source wallet balance" ] }
+              }
+            },
+            required: %w[errors]
+          },
+          amount_request: {
+            type: :object,
+            properties: { amount: { type: :string, example: "10.50", description: "A decimal string, never a JSON number" } },
+            required: %w[amount]
+          },
           amount: {
             type: :string,
             pattern: '^-?\d+\.\d{2}$',
