@@ -10,4 +10,5 @@ Rails.application.routes.draw do
 
   resource :session, only: %i[create destroy]
   resource :wallet, only: :show
+  resources :wallets, only: :index
 end

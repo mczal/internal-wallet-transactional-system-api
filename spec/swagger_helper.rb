@@ -32,6 +32,24 @@ RSpec.configure do |config|
             description: "Exact decimal amount with two places, sent as a string, never a JSON number",
             example: "105.15"
           },
+          pagination: {
+            type: :object,
+            properties: {
+              page: { type: :integer, example: 1 },
+              per_page: { type: :integer, example: 25 },
+              next_page: { type: :integer, nullable: true, example: 2 }
+            },
+            required: %w[page per_page next_page]
+          },
+          wallet_summary: {
+            type: :object,
+            properties: {
+              id: { type: :string, format: :uuid },
+              owner_type: { type: :string, enum: %w[User Team Stock] },
+              owner_name: { type: :string }
+            },
+            required: %w[id owner_type owner_name]
+          },
           wallet: {
             type: :object,
             properties: {
