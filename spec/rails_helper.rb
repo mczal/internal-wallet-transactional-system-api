@@ -4,6 +4,7 @@ require_relative "../config/environment"
 # Guards against truncating a production database through a misconfigured env.
 abort("The Rails environment is running in production mode!") if Rails.env.production?
 require "rspec/rails"
+require "webmock/rspec"
 
 Rails.root.glob("spec/support/**/*.rb").sort_by(&:to_s).each { |file| require file }
 

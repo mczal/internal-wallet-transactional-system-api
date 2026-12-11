@@ -54,3 +54,8 @@ group :development, :test do
   # Generates OpenAPI documents from request specs [https://github.com/rswag/rswag]
   gem "rswag-specs", "~> 2.17"
 end
+
+group :test do
+  # Stubs HTTP so specs never call real APIs [https://github.com/bblimke/webmock]
+  gem "webmock", "~> 3.34"
+end
