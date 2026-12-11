@@ -8,7 +8,7 @@ class Transaction < ApplicationRecord
 
   validates :type, presence: true
   validates :amount, numericality: { greater_than: 0 }
-  validate :amount_fits_in_cents
+  validate :amount_is_exact
   validate :source_wallet_covers_amount, if: -> { source_wallet && amount&.positive? }
 
   def readonly?
@@ -18,10 +18,15 @@ class Transaction < ApplicationRecord
   private
 
   # The decimal column rounds to two places on assignment, so this checks
-  # the raw input: excess precision is rejected, never silently rounded.
-  def amount_fits_in_cents
-    raw_amount = BigDecimal(amount_before_type_cast.to_s, exception: false)
-    return if raw_amount.nil? || raw_amount.round(2) == raw_amount
+  # the raw input. Floats are refused outright: they lose digits silently
+  # (a JSON number like 12345678901234567.89 arrives already rounded).
+  # Excess precision is rejected, never rounded.
+  def amount_is_exact
+    raw_amount = amount_before_type_cast
+    return errors.add(:amount, "must be a string or an integer, not a float") if raw_amount.is_a?(Float)
+
+    decimal = BigDecimal(raw_amount.to_s, exception: false)
+    return if decimal.nil? || decimal.round(2) == decimal
 
     errors.add(:amount, "must have at most 2 decimal places")
   end

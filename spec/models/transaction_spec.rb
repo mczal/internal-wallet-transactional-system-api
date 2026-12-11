@@ -36,8 +36,18 @@ RSpec.describe Transaction, type: :model do
       expect(transaction.errors[:amount]).to include("must have at most 2 decimal places")
     end
 
-    it "rejects a float that is not exactly representable in cents" do
-      expect(credit(0.1 + 0.2)).not_to be_valid
+    it "rejects any float, even one that looks exact" do
+      [ 10.5, 0.1 + 0.2, 12_345_678_901_234_567.89 ].each do |float|
+        transaction = credit(float)
+
+        expect(transaction).not_to be_valid
+        expect(transaction.errors[:amount]).to include("must be a string or an integer, not a float")
+      end
+    end
+
+    it "accepts integers and BigDecimals" do
+      expect(credit(10)).to be_valid
+      expect(credit(BigDecimal("10.5"))).to be_valid
     end
   end
 
