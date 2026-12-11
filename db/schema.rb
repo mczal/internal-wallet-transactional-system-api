@@ -10,9 +10,20 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_012207) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_012406) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "idempotency_keys", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.string "key", null: false
+    t.string "request_digest", null: false
+    t.integer "response_status"
+    t.json "response_body"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "key"], name: "index_idempotency_keys_on_user_id_and_key", unique: true
+  end
 
   create_table "sessions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "user_id", null: false
@@ -68,6 +79,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_012207) do
     t.index ["owner_type", "owner_id"], name: "index_wallets_on_owner", unique: true
   end
 
+  add_foreign_key "idempotency_keys", "users"
   add_foreign_key "sessions", "users"
   add_foreign_key "transactions", "wallets", column: "source_wallet_id"
   add_foreign_key "transactions", "wallets", column: "target_wallet_id"
